@@ -170,6 +170,10 @@ nav a.add.on{border-color:transparent;box-shadow:0 0 0 2px var(--ink)}
 .pc{border:1px solid var(--gold2);border-radius:14px;padding:18px;background:linear-gradient(165deg,#16301f 0,#0b0b0a 65%);display:grid;gap:12px}
 .pc header{display:flex;gap:14px;align-items:center}
 .mono{flex:none;width:64px;height:64px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;font:400 40px/1 "Pinyon Script",cursive;color:var(--gold);background:#000}
+.mono.ph{position:relative;cursor:zoom-in;outline:none}
+.mono .th{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.mono .big{position:absolute;left:-4px;top:-4px;width:min(340px,78vw);height:auto;border-radius:16px;border:2px solid var(--gold);box-shadow:0 14px 40px rgba(0,0,0,.7);opacity:0;visibility:hidden;transform:scale(.2);transform-origin:32px 32px;transition:transform .25s ease,opacity .2s ease,visibility 0s .25s;z-index:30;pointer-events:none}
+.mono.ph:hover .big,.mono.ph:focus .big{opacity:1;visibility:visible;transform:scale(1);transition:transform .25s ease,opacity .2s ease}
 .pc h3{margin:0;font-size:42px}
 .pc .ti{color:var(--gold);font-size:16px}
 .pn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -521,7 +525,7 @@ function renderMembers(){const M=marks();
  $('prof').innerHTML=MEM.map(p=>{const mine=rows.filter(r=>r.by===p.k&&r.s>0),wins=mine.filter(r=>M.W.has(r.id)).sort((a,b)=>(a.s*10+a.m)-(b.s*10+b.m));
   const titles=awards.filter(a=>String(a.connoisseur||'').split(/\s*&\s*|\s+og\s+/).includes(p.n)).map(a=>a.s).sort((a,b)=>a-b);
   const best=mine.filter(r=>cfOf(r)!=null).sort((a,b)=>cfOf(b)-cfOf(a))[0];
-  return `<article class="pc"><header><div class="mono">${e(p.n[0])}</div><div><h3>${e(p.n)}</h3><div class="ti">${e(p.t||'Medlem')}${p.p?' · par med '+e(p.p):' · single'}</div></div></header>
+  return `<article class="pc"><header><div class="mono ph" tabindex="0" aria-label="Billede af ${e(p.n)}"><img class="th" src="${'billeder/'+p.n.toLowerCase()}-lille.jpg" alt="${e(p.n)}" loading="lazy" onerror="this.parentNode.className='mono';this.parentNode.textContent='${e(p.n[0])}'"><img class="big" src="${'billeder/'+p.n.toLowerCase()}.jpg" alt="" loading="lazy"></div><div><h3>${e(p.n)}</h3><div class="ti">${e(p.t||'Medlem')}${p.p?' · par med '+e(p.p):' · single'}</div></div></header>
 <div class="pn"><div><b>${wins.length}</b><span>sejre ved logemøder${p.p?' (fælles)':''}</span></div><div><b>${titles.length}</b><span>Champagne Connaisseur${titles.length?' · sæson '+titles.join(', '):''}</span></div></div>
 <p class="small" style="margin:0">${mine.length} champagner medbragt${best?` · bedste: ${e(full(best))} (CF ${dk(cfOf(best).toFixed(1))})`:''}</p>
 ${wins.length?`<details><summary>Vinderchampagnerne</summary><ul>${wins.map(w=>`<li>${e(full(w))} – ${e(mname(w))}</li>`).join('')}</ul></details>`:''}</article>`}).join('')}
