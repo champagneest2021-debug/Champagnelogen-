@@ -24,6 +24,7 @@ a{color:var(--gold)}button,input,select,textarea{font:inherit;color:inherit}
    Lad felterne stå tomme for at bruge filerne champagner.csv og kaaringer.csv her i projektet.
    Bruger I Google Sheets: indsæt de offentliggjorte CSV-links (Filer > Del > Udgiv på nettet > CSV). */
 const KONFIG={
+  apiUrl:'https://script.google.com/macros/s/AKfycbzR4N7d-50jXjB2E-daarIeSbaHVYsvY9QkZNk28_ZaIeUHl1nf_YTfUdNDtRNjXhcY/exec',   /* webadressen fra Google Apps Script (slutter på /exec). Gør det muligt for medlemmerne at tilføje champagner og forslag. */
   champagnerCsv:'',
   kaaringerCsv:'',
   redigerLink:''   /* link til regnearket, som Andreas bruger. Viser knappen "Opdater loggen". */
@@ -46,7 +47,7 @@ nav a.add.on{border-color:transparent;box-shadow:0 0 0 2px var(--ink)}
 <a href="#medlemmer" data-v="medlemmer">Medlemmer</a>
 <a href="#regler" data-v="regler">Regler</a>
 <a href="#boeder" data-v="boeder">Bøder</a>
-<a id="navAdd" class="add" target="_blank" rel="noopener" hidden>Opdater loggen</a>
+<a href="#tilfoej" data-v="tilfoej" class="add">+ Tilføj</a>
 </div></nav>
 
 <!-- HJEM -->
@@ -157,6 +158,7 @@ nav a.add.on{border-color:transparent;box-shadow:0 0 0 2px var(--ink)}
 <select id="sort" aria-label="Sortér">
 <option value="meet">Efter sæson og møde</option><option value="hi">Højeste champagnefaktor</option><option value="lo">Laveste champagnefaktor</option><option value="house">Hus A–Å</option>
 </select>
+<label class="tgl"><input type="checkbox" id="showProp"> <span id="propLbl">Forslag</span></label>
 </div>
 <div class="cfbox" id="cf"><b>Champagnefaktoren (CF)</b> gør point fra alle sæsoner sammenlignelige, selvom skalaen har skiftet (30 point pr. smager i sæson 1–3, 100 point fra sæson 4) og antallet af smagere har varieret. Den er det gennemsnitlige point pr. smager i procent af det maksimale: <i>CF = gennemsnit pr. smager ÷ maks. pr. smager × 100</i>. En champagne med 27 af 30 og en med 90 af 100 får altså begge CF 90.</div>
 <div id="log"></div>
@@ -184,6 +186,71 @@ nav a.add.on{border-color:transparent;box-shadow:0 0 0 2px var(--ink)}
 </div></section>
 
 <style>#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--red);color:#000;padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s;z-index:9;max-width:92vw;text-align:center}#toast.show{opacity:1}</style>
+<!-- TILFØJ -->
+<style>
+.tgl{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--gold2);border-radius:999px;padding:0 14px;min-height:46px;cursor:pointer;color:var(--ink)}
+.tools .tgl input{flex:none;width:20px;height:20px;min-height:0;padding:0;accent-color:var(--gold)}
+#fx [hidden]{display:none!important}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--gold2);border-radius:999px;overflow:hidden;max-width:520px}
+.seg label{display:flex;align-items:center;justify-content:center;min-height:48px;cursor:pointer;color:var(--ink);font-size:17px;text-align:center;padding:0 8px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--gold);color:#000;font-weight:600}
+.seg label:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:-4px}
+#fx{display:grid;gap:14px;max-width:720px}
+#fx .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+#fx label.f{display:grid;gap:4px;font-size:16px;color:var(--mute)}
+#fx input:not([type=checkbox]):not([type=radio]),#fx select,#fx textarea{background:#000;border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:46px;font-size:17px;color:var(--ink);width:100%}
+#fx fieldset{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:12px}
+#fx legend{color:var(--gold);padding:0 6px}
+.warnbox{border:1px solid var(--red);color:var(--red);border-radius:8px;padding:10px 12px}
+.btn{background:var(--gold);color:#000;border:0;border-radius:999px;padding:12px 24px;min-height:48px;font-weight:600;cursor:pointer;font-size:18px}
+.btn:disabled{opacity:.5;cursor:wait}
+.chk{display:flex;gap:10px;align-items:center;color:var(--ink)}.chk input{width:22px;height:22px;accent-color:var(--gold)}
+.cfprev b{color:var(--gold);font-size:26px;font-weight:500}
+.prop{border:1px dashed var(--gold2);border-radius:12px;padding:6px 14px;margin:0 0 24px}
+.tag.p{color:#000;background:#86ae8f}
+#toast.ok{background:var(--gold)}
+</style>
+<section id="v-tilfoej" class="view pad" hidden><div class="wrap">
+<h2>Tilføj til loggen</h2>
+<p class="small" style="margin-top:0">Alle medlemmer kan skrive champagner ind. Vælg <b>Forslag</b>, hvis det er en champagne, du synes logen skal smage. Den kommer så på listen som medlemsforslag og tæller ikke med som smagt.</p>
+<form id="fx" autocomplete="off">
+<div class="seg" role="radiogroup" aria-label="Hvad vil du tilføje?">
+<label><input type="radio" name="mode" value="smagt" checked> Smagt ved logemøde</label>
+<label><input type="radio" name="mode" value="forslag"> Forslag</label>
+</div>
+<label class="f">Dit navn<select id="x_who" required></select></label>
+<div class="row">
+<label class="f">Hus<input id="x_house" list="xhouses" required placeholder="fx Bollinger"></label>
+<label class="f">Cuvée<input id="x_cuvee" placeholder="fx Special Cuvée"></label>
+<label class="f">Årgang<input id="x_vint" placeholder="NV eller fx 2014"></label>
+</div>
+<datalist id="xhouses"></datalist><datalist id="xtypes"></datalist>
+<div id="x_dup"></div>
+<div class="row">
+<label class="f">Type<input id="x_type" list="xtypes" value="Brut"></label>
+<label class="f">Landsby (til kortet)<select id="x_vill"></select></label>
+</div>
+<fieldset id="x_tasted"><legend>Logemødet</legend>
+<div class="row">
+<label class="f">Sæson<input id="x_s" type="number" min="1" inputmode="numeric"></label>
+<label class="f">Møde i sæsonen<select id="x_m"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+<label class="f">Medbragt af<select id="x_by"></select></label>
+</div>
+<div class="row">
+<label class="f">Point i alt<input id="x_total" type="number" min="0" step="0.5" inputmode="decimal"></label>
+<label class="f">Antal smagere<input id="x_tasters" type="number" min="1" inputmode="numeric" value="6"></label>
+<label class="f">Maks. pr. smager<input id="x_max" type="number" min="1" inputmode="numeric" value="100"></label>
+</div>
+<div class="cfprev" id="x_cf"></div>
+<label class="chk"><input id="x_win" type="checkbox"> Aftenens vinder</label>
+</fieldset>
+<label class="f"><span id="x_notelbl">Noter / champagnens historie</span><textarea id="x_note" rows="3"></textarea></label>
+<div><button class="btn" type="submit" id="x_save">Gem i loggen</button></div>
+<p class="small" id="x_off" hidden>Indtastning er ikke slået til endnu.</p>
+</form>
+</div></section>
+
 <!-- REGLER -->
 <style>
 .doc{max-width:760px}
@@ -341,9 +408,9 @@ const dk=n=>n==null?'–':String(n).replace('.',',');
 const cfOf=b=>b.cf!=null?b.cf:(b.avg&&b.max?Math.round(b.avg/b.max*1000)/10:null);
 const mname=b=>b.s===0?'Prøvesmagning':`Sæson ${b.s} · møde ${b.m}`;
 const full=b=>[b.house,b.cuvee?`'${b.cuvee}'`:'',vint(b.vintage)].filter(Boolean).join(' ');
-const toast=m=>{const t=$('toast');t.textContent=m;t.className='show';clearTimeout(t._t);t._t=setTimeout(()=>t.className='',4000)};
+const toast=(m,ok)=>{const t=$('toast');t.textContent=m;t.className='show'+(ok?' ok':'');clearTimeout(t._t);t._t=setTimeout(()=>t.className='',4000)};
 
-let rows=[],awards=[],loaded=false,sel=null;
+let rows=[],props=[],awards=[],loaded=false,sel=null;
 
 /* winners & losers */
 function marks(){const W=new Set(),L=new Set(),g={};rows.forEach(r=>{if(r.s>0)(g[r.s+'-'+r.m]??=[]).push(r)});
@@ -360,6 +427,8 @@ ${c!=null?`<div class="meta">${dk(b.total)} point · snit ${dk(b.avg)} af ${e(b.
 ${c!=null?`<div class="bar"><i style="width:${Math.min(100,c).toFixed(1)}%"></i></div>`:''}
 </div>`}
 
+function propCard(b){const k=key(b),hit=rows.filter(r=>r.s>0&&key(r)===k);return `<div class="card"><div><div class="nm">${e(b.house)}<span class="tag p">Medlemsforslag</span></div><div class="meta">${e([b.cuvee,vint(b.vintage),b.type].filter(Boolean).join(' · '))}</div><div class="meta">Foreslået af ${e(b.who||'?')}${b.village?' · '+e(b.village):''}${hit.length?' · <b style="color:var(--red)">allerede smagt ('+e(hit.map(mname).join(', '))+')</b>':''}</div>${b.note?`<div class="meta"><i>${e(b.note)}</i></div>`:''}</div></div>`}
+function renderProps(){$('propLbl').textContent='Forslag'+(props.length?' ('+props.length+')':'');if(!$('showProp').checked)return'';const q=norm($('q').value),l=props.filter(b=>!q||q.split(' ').every(w=>norm([b.house,b.cuvee,vint(b.vintage),b.who,b.type].join(' ')).includes(w)));return `<div class="prop"><h3 style="margin:.3em 0">Medlemsforslag</h3>${l.length?l.map(propCard).join(''):'<p class="small">Ingen forslag endnu. <a href="#tilfoej">Tilføj et forslag</a>.</p>'}</div>`}
 function renderLog(){
  const el=$('log');
  if(!loaded){el.innerHTML='<p class="small">Henter loggen …</p>';return}
@@ -372,7 +441,8 @@ function renderLog(){
  const g={};r.forEach(b=>((g[b.s]??={})[b.m]??=[]).push(b));
  el.innerHTML=Object.keys(g).sort((a,b)=>b-a).map(s=>`<div class="season"><h3>${s==0?'Prøvesmagningen':'Sæson '+e(s)}</h3>${Object.keys(g[s]).sort((a,b)=>b-a).map(m=>{const l=g[s][m].sort((a,b)=>(cfOf(b)??-1)-(cfOf(a)??-1));return `<div class="meet">${s==0?'':`<h4>Møde ${e(m)}</h4>`}${l.map(b=>card(b,M)).join('')}</div>`}).join('')}</div>`).join('');
 }
-$('q').addEventListener('input',renderLog);$('sort').addEventListener('change',renderLog);
+const _rl=renderLog;renderLog=function(){_rl();if(loaded&&rows.length)$('log').insertAdjacentHTML('afterbegin',renderProps());else renderProps()};
+$('q').addEventListener('input',()=>renderLog());$('sort').addEventListener('change',()=>renderLog());$('showProp').addEventListener('change',()=>renderLog());
 
 function renderHome(){
  const sc=rows.filter(r=>cfOf(r)!=null),houses=new Set(rows.map(r=>norm(r.house))),meets=new Set(rows.filter(r=>r.s>0).map(r=>r.s+'-'+r.m)),seasons=new Set(rows.filter(r=>r.s>0).map(r=>r.s));
@@ -459,13 +529,14 @@ ${wins.length?`<details><summary>Vinderchampagnerne</summary><ul>${wins.map(w=>`
 function renderAll(){renderMembers();renderHome();renderLog();drawMap();if(sel)pick(sel);else mapIntro()}
 
 /* routing */
-const VIEWS_ID=['hjem','loggen','medlemmer','regler','boeder'];
+const VIEWS_ID=['hjem','loggen','medlemmer','tilfoej','regler','boeder'];
 function route(){let h=location.hash.slice(1);if(h.startsWith('r-')){show('regler');document.getElementById(h)?.scrollIntoView();return}if(h==='cf'){show('loggen');$('cf').scrollIntoView();return}if(!VIEWS_ID.includes(h))h='hjem';show(h);scrollTo(0,0)}
 function show(v){document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));if(v==='loggen')renderLog()}
 addEventListener('hashchange',route);
 route();renderAll();
 
 /* data */
+const key=b=>norm(b.house)+'|'+norm(b.cuvee)+'|'+norm(vint(b.vintage));
 function parseCSV(t){const out=[];let row=[],f='',q=false;t=t.replace(/^\ufeff/,'');
  for(let i=0;i<t.length;i++){const c=t[i];
   if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
@@ -475,16 +546,61 @@ function parseCSV(t){const out=[];let row=[],f='',q=false;t=t.replace(/^\ufeff/,
 const num=v=>{v=String(v??'').trim().replace(/\s/g,'');if(!v)return null;if(/,\d+$/.test(v)&&!/\.\d+,/.test(v))v=v.replace(/\./g,'').replace(',','.');const n=Number(v);return isNaN(n)?null:n};
 const yes=v=>/^(ja|j|x|1|true|yes|sand)$/i.test(String(v||'').trim());
 async function getCSV(url,fallback){const r=await fetch(url||fallback,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return parseCSV(await r.text())}
-(async()=>{
- if(KONFIG.redigerLink&&/^https:\/\//.test(KONFIG.redigerLink)){$('navAdd').href=KONFIG.redigerLink;$('navAdd').hidden=false}
+function mapRow(r,id){const total=num(r.point_i_alt),tasters=num(r.antal_smagere),max=num(r.maks_pr_smager);const avg=total!=null&&tasters?Math.round(total/tasters*100)/100:null;
+ return{id,s:num(r.saeson)??0,m:num(r.moede)??0,house:String(r.hus||'').trim(),cuvee:String(r.cuvee||'').trim(),vintage:vint(r.aargang),type:r.type||'',by:r.medbragt_af||'',village:r.landsby||HV[String(r.hus||'').trim().toLowerCase()]||'',total,tasters,max,avg,cf:avg!=null&&max?Math.round(avg/max*1000)/10:null,win:yes(r.vinder),blind:r.blind?yes(r.blind):true,note:r.note||'',who:r.indtastet_af||''}}
+async function getApi(){if(!KONFIG.apiUrl)return[];const r=await fetch(KONFIG.apiUrl,{cache:'no-store'});const j=await r.json();return(j.rows||[]).map(x=>Object.fromEntries(Object.entries(x).map(([k,v])=>[norm(k).replace(/ /g,'_'),String(v??'')])))}
+async function loadAll(){
  try{
-  const [c,k]=await Promise.all([getCSV(KONFIG.champagnerCsv,'champagner.csv'),getCSV(KONFIG.kaaringerCsv,'kaaringer.csv').catch(()=>[])]);
-  rows=c.filter(r=>r.hus).map((r,i)=>{const total=num(r.point_i_alt),tasters=num(r.antal_smagere),max=num(r.maks_pr_smager);const avg=total!=null&&tasters?Math.round(total/tasters*100)/100:null;
-   return{id:'r'+i,s:num(r.saeson)??0,m:num(r.moede)??0,house:r.hus,cuvee:r.cuvee,vintage:vint(r.aargang),type:r.type,by:r.medbragt_af,village:r.landsby,total,tasters,max,avg,cf:avg!=null&&max?Math.round(avg/max*1000)/10:null,win:yes(r.vinder),blind:r.blind?yes(r.blind):true,note:r.note||''}});
+  const [c,k,a]=await Promise.all([getCSV(KONFIG.champagnerCsv,'champagner.csv'),getCSV(KONFIG.kaaringerCsv,'kaaringer.csv').catch(()=>[]),getApi().catch(()=>{toast('Kunne ikke hente medlemmernes indtastninger');return[]})]);
+  rows=c.filter(r=>r.hus).map((r,i)=>mapRow(r,'r'+i));
+  a.filter(r=>r.hus).forEach((r,i)=>{const b=mapRow(r,'a'+i);if(/forslag/i.test(r.status))props.push(b);else rows.push(b)});
+  props.reverse();
   awards=k.filter(r=>r.saeson).map(r=>({s:num(r.saeson),connoisseur:r.connoisseur,champagne:r.champagne}));
  }catch(err){toast('Kunne ikke hente Champagneloggen')}
- loaded=true;renderAll();
-})();
+ loaded=true;renderAll();fxSlot();
+}
+
+/* form */
+const PEOPLE2=['Patrick','Andreas','Victoria','Jacob','Mia','Kristoffer'];
+$('xhouses').innerHTML=[...new Set(H.map(h=>h[0]))].sort().map(h=>`<option value="${e(h)}">`).join('');
+$('xtypes').innerHTML=TYPES.map(t=>`<option value="${t}">`).join('');
+$('x_vill').innerHTML='<option value="">Ved ikke / ikke på kortet</option>'+Object.keys(V).sort((a,b)=>a.localeCompare(b,'da')).map(v=>`<option>${e(v)}</option>`).join('');
+$('x_by').innerHTML=BRINGERS.map(s=>`<option>${e(s)}</option>`).join('');
+$('x_who').innerHTML='<option value="">Vælg dit navn</option>'+PEOPLE2.map(s=>`<option>${e(s)}</option>`).join('');
+try{const w=localStorage.getItem('logeNavn');if(w)$('x_who').value=w}catch(_){}
+const mode=()=>document.querySelector('input[name=mode]:checked').value;
+function fxMode(){const f=mode()==='forslag';$('x_tasted').hidden=f;$('x_save').textContent=f?'Gem forslag':'Gem i loggen';$('x_notelbl').textContent=f?'Hvorfor skal logen smage den?':'Noter / champagnens historie';fxDup()}
+document.querySelectorAll('input[name=mode]').forEach(r=>r.addEventListener('change',fxMode));
+function fxSlot(){const l=rows.filter(r=>r.s>0);if(!l.length)return;const last=l.reduce((a,b)=>b.s*10+b.m>a.s*10+a.m?b:a);const n=l.filter(r=>r.s===last.s&&r.m===last.m).length;const[s,m]=n>=4?(last.m>=4?[last.s+1,1]:[last.s,last.m+1]):[last.s,last.m];if(!$('x_s').value){$('x_s').value=s;$('x_m').value=m}}
+function fxCf(){const t=+$('x_total').value,n=+$('x_tasters').value,m=+$('x_max').value;$('x_cf').innerHTML=t&&n&&m?`Gennemsnit ${dk((t/n).toFixed(2))} pr. smager · champagnefaktor <b>${dk((t/n/m*100).toFixed(1))}</b>`:'<span class="small">Champagnefaktoren regnes ud, når point er udfyldt.</span>'}
+['x_total','x_tasters','x_max'].forEach(i=>$(i).addEventListener('input',fxCf));
+function fxDup(){const h=$('x_house').value.trim();if(!h){$('x_dup').innerHTML='';return}
+ const k=key({house:h,cuvee:$('x_cuvee').value,vintage:$('x_vint').value});
+ const hit=rows.filter(r=>r.s>0&&r.blind!==false&&key(r)===k),ph=props.filter(r=>key(r)===k);
+ $('x_dup').innerHTML=hit.length?`<div class="warnbox">⚠ Denne champagne er allerede drukket i blindsmagningen (${e(hit.map(mname).join(', '))}).${mode()==='smagt'?' Første hellige regel – bøde 1000 kr.':''}</div>`:ph.length&&mode()==='forslag'?`<div class="warnbox">Den er allerede foreslået af ${e(ph.map(p=>p.who).join(', '))}.</div>`:''}
+$('x_house').addEventListener('input',()=>{const v=HV[$('x_house').value.trim().toLowerCase()];if(v)$('x_vill').value=v;fxDup()});
+['x_cuvee','x_vint'].forEach(i=>$(i).addEventListener('input',fxDup));
+if(!KONFIG.apiUrl){$('x_save').disabled=true;$('x_off').hidden=false}
+$('fx').addEventListener('submit',async ev=>{ev.preventDefault();
+ if(!KONFIG.apiUrl)return;
+ const who=$('x_who').value;if(!who){toast('Vælg dit navn');$('x_who').focus();return}
+ try{localStorage.setItem('logeNavn',who)}catch(_){}
+ const f=mode()==='forslag';
+ if(!f&&!$('x_s').value){toast('Udfyld sæson');return}
+ const d={status:f?'forslag':'smagt',hus:$('x_house').value.trim(),cuvee:$('x_cuvee').value.trim(),aargang:vint($('x_vint').value),type:$('x_type').value.trim(),landsby:$('x_vill').value,note:$('x_note').value.trim(),indtastet_af:who};
+ if(!f)Object.assign(d,{saeson:$('x_s').value,moede:$('x_m').value,medbragt_af:$('x_by').value,point_i_alt:$('x_total').value,antal_smagere:$('x_tasters').value,maks_pr_smager:$('x_max').value,vinder:$('x_win').checked?'ja':''});
+ $('x_save').disabled=true;
+ try{
+  const body=JSON.stringify(d);
+  try{const r=await fetch(KONFIG.apiUrl,{method:'POST',body});const j=await r.json();if(!j.ok)throw new Error('svar')}
+  catch(err){await fetch(KONFIG.apiUrl,{method:'POST',body,mode:'no-cors'})}
+  const b=mapRow(d,'n'+Date.now());if(f)props.unshift(b);else rows.push(b);
+  renderAll();toast(f?'Forslaget er gemt':'Champagnen er gemt i loggen',1);
+  const keep=[$('x_s').value,$('x_m').value];$('fx').reset();$('x_who').value=who;$('x_s').value=keep[0];$('x_m').value=keep[1];$('x_type').value='Brut';$('x_tasters').value=6;$('x_max').value=100;
+  document.querySelector(`input[name=mode][value=${f?'forslag':'smagt'}]`).checked=true;fxMode();fxCf();
+ }catch(err){toast('Kunne ikke gemme. Prøv igen om lidt.')}
+ $('x_save').disabled=false});
+fxMode();fxCf();loadAll();
 }
 </script>
 </body>

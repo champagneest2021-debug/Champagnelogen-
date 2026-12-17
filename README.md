@@ -10,7 +10,14 @@ Logens hjemmeside: Champagneloggen, kort over Champagne, medlemsprofiler, regler
 | `champagner.csv` | Alle champagner, logen har smagt |
 | `kaaringer.csv` | Årets Champagne Connaisseur og Årets Champagne pr. sæson |
 
-## Sådan opdateres loggen efter et logemøde
+## Medlemmernes indtastninger og forslag
+
+Alle medlemmer kan tilføje champagner og forslag under **+ Tilføj** på hjemmesiden. Indtastningerne gemmes i Google-regnearket *Champagnelogen – indtastninger* i Patricks Google Drev via et lille Apps Script (`apps-script.gs`). Webadressen til scriptet står øverst i `index.html` ved `apiUrl`.
+
+- Fejl rettes eller slettes direkte i regnearket. Siden opdateres med det samme.
+- Rækker med status `forslag` vises kun som medlemsforslag og tæller ikke med som smagt.
+
+## Sådan opdateres den historiske log
 
 ### Mulighed A – direkte her på GitHub (enklest)
 
