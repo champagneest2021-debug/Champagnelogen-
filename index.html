@@ -420,14 +420,14 @@ function marks(){const W=new Set(),L=new Set(),g={};rows.forEach(r=>{if(r.s>0)(g
 
 function card(b,M,showMeet){const c=cfOf(b);
  return `<div class="card"><div><div class="nm">${e(b.house)}${M.W.has(b.id)?'<span class="tag w">Aftenens vinder</span>':''}${M.L.has(b.id)?'<span class="tag l">Aftenens taber</span>':''}</div>
-<div class="meta">${e([b.cuvee,vint(b.vintage),b.type].filter(Boolean).join(' · '))}</div>
-<div class="meta">${showMeet?e(mname(b))+' · ':''}Medbragt af ${e(b.by||'?')}${b.village?' · '+e(b.village):''}${b.blind===false&&b.s>0?' · uden for blindsmagningen':''}</div>
+<div class="meta">${e([b.cuvee,vint(b.vintage),b.type,b.village].filter(Boolean).join(' · '))}</div>
+<div class="meta">${showMeet?e(mname(b))+' · ':''}Medbragt af ${e(b.by||'?')}${b.blind===false&&b.s>0?' · uden for blindsmagningen':''}</div>
 ${c!=null?`<div class="meta">${dk(b.total)} point · snit ${dk(b.avg)} af ${e(b.max)} pr. smager</div>`:''}${b.note&&b.s>0?`<div class="meta"><i>${e(b.note)}</i></div>`:''}</div>
 <div class="sc">${c==null?'–':dk(c.toFixed(1))}<small>${c==null?'ikke bedømt':'CF'}</small></div>
 ${c!=null?`<div class="bar"><i style="width:${Math.min(100,c).toFixed(1)}%"></i></div>`:''}
 </div>`}
 
-function propCard(b){const k=key(b),hit=rows.filter(r=>r.s>0&&key(r)===k);return `<div class="card"><div><div class="nm">${e(b.house)}<span class="tag p">Medlemsforslag</span></div><div class="meta">${e([b.cuvee,vint(b.vintage),b.type].filter(Boolean).join(' · '))}</div><div class="meta">Foreslået af ${e(b.who||'?')}${b.village?' · '+e(b.village):''}${hit.length?' · <b style="color:var(--red)">allerede smagt ('+e(hit.map(mname).join(', '))+')</b>':''}</div>${b.note?`<div class="meta"><i>${e(b.note)}</i></div>`:''}</div></div>`}
+function propCard(b){const k=key(b),hit=rows.filter(r=>r.s>0&&key(r)===k);return `<div class="card"><div><div class="nm">${e(b.house)}<span class="tag p">Medlemsforslag</span></div><div class="meta">${e([b.cuvee,vint(b.vintage),b.type,b.village].filter(Boolean).join(' · '))}</div><div class="meta">Foreslået af ${e(b.who||'?')}${hit.length?' · <b style="color:var(--red)">allerede smagt ('+e(hit.map(mname).join(', '))+')</b>':''}</div>${b.note?`<div class="meta"><i>${e(b.note)}</i></div>`:''}</div></div>`}
 function renderProps(){$('propLbl').textContent='Forslag'+(props.length?' ('+props.length+')':'');if(!$('showProp').checked)return'';const q=norm($('q').value),l=props.filter(b=>!q||q.split(' ').every(w=>norm([b.house,b.cuvee,vint(b.vintage),b.who,b.type].join(' ')).includes(w)));return `<div class="prop"><h3 style="margin:.3em 0">Medlemsforslag</h3>${l.length?l.map(propCard).join(''):'<p class="small">Ingen forslag endnu. <a href="#tilfoej">Tilføj et forslag</a>.</p>'}</div>`}
 function renderLog(){
  const el=$('log');
