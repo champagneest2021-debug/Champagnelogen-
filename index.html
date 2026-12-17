@@ -551,13 +551,18 @@ function mapRow(r,id){const total=num(r.point_i_alt),tasters=num(r.antal_smagere
 async function getApi(){if(!KONFIG.apiUrl)return[];const r=await fetch(KONFIG.apiUrl,{cache:'no-store'});const j=await r.json();return(j.rows||[]).map(x=>Object.fromEntries(Object.entries(x).map(([k,v])=>[norm(k).replace(/ /g,'_'),String(v??'')])))}
 async function loadAll(){
  try{
-  const [c,k,a]=await Promise.all([getCSV(KONFIG.champagnerCsv,'champagner.csv'),getCSV(KONFIG.kaaringerCsv,'kaaringer.csv').catch(()=>[]),getApi().catch(()=>{toast('Kunne ikke hente medlemmernes indtastninger');return[]})]);
+  const [c,k]=await Promise.all([getCSV(KONFIG.champagnerCsv,'champagner.csv'),getCSV(KONFIG.kaaringerCsv,'kaaringer.csv').catch(()=>[])]);
   rows=c.filter(r=>r.hus).map((r,i)=>mapRow(r,'r'+i));
-  a.filter(r=>r.hus).forEach((r,i)=>{const b=mapRow(r,'a'+i);if(/forslag/i.test(r.status))props.push(b);else rows.push(b)});
-  props.reverse();
   awards=k.filter(r=>r.saeson).map(r=>({s:num(r.saeson),connoisseur:r.connoisseur,champagne:r.champagne}));
  }catch(err){toast('Kunne ikke hente Champagneloggen')}
- loaded=true;renderAll();fxSlot();
+ loaded=true;renderAll();
+ if(KONFIG.apiUrl){
+  const a=await getApi().catch(()=>{toast('Kunne ikke hente medlemmernes indtastninger');return[]});
+  a.filter(r=>r.hus).forEach((r,i)=>{const b=mapRow(r,'a'+i);if(/forslag/i.test(r.status))props.push(b);else rows.push(b)});
+  props.reverse();
+  if(a.length)renderAll();
+ }
+ fxSlot();
 }
 
 /* form */
