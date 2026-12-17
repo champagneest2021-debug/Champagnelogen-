@@ -190,7 +190,7 @@ nav a.add.on{border-color:transparent;box-shadow:0 0 0 2px var(--ink)}
 .doc table{width:100%;border-collapse:collapse;font-size:16px;margin:.6em 0}
 .doc th,.doc td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 .doc th{color:var(--gold);font-weight:500}
-.doc td:last-child{white-space:nowrap}
+.doc td:last-child{white-space:nowrap}.doc .fine td:last-child{white-space:normal;width:38%;color:var(--gold)}
 .toc{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;padding-bottom:4px}
 .toc a{flex:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;text-decoration:none;font-size:15px}
 .score{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:.6em 0}
@@ -307,18 +307,19 @@ nav a.add.on{border-color:transparent;box-shadow:0 0 0 2px var(--ink)}
 <section id="v-boeder" class="view pad" hidden><div class="wrap doc">
 <h2>Liber Poenarum</h2>
 <p class="small">Del 2: Forseelser og bødebeløb · 23.11.2026</p>
+<p>Her står alle forseelser og de bøder, de udløser. Selve reglerne står under <a href="#regler">Regler</a>.</p>
+<h3>Generelt om bøder</h3>
 <ul>
 <li>Alle bøder går til fælleskassen, og kassereren noterer aftenens bøder.</li>
 <li>Hver bøde udløser et shot, som uddeles, når smagningen er afgjort og vinderen kåret.</li>
 <li>Forsøger man at betale med kontanter, betaler man det dobbelte.</li>
 <li>Udsættes betalingen til næste logeperiode, fordobles hele beløbet.</li>
 </ul>
-<div id="fines"></div>
+<h3>Ankomst og påklædning</h3><table class="fine"><tr><th>Forseelse</th><th>Bøde</th></tr><tr><td>Ankomst mere end ét minut før eller efter mødetidspunktet. Ankomst 16.59–17.01 er bødefri, når mødet starter kl. 17.00.</td><td>20 kr. plus 10 kr. pr. minut</td></tr><tr><td>Dresscode ikke overholdt</td><td>50 kr.</td></tr><tr><td>Glemt logering</td><td>100 kr.</td></tr><tr><td>Tabt logering</td><td>250 kr.</td></tr><tr><td>Udeblivelse</td><td>400 kr. pr. person</td></tr></table><h3>Champagnen</h3><table class="fine"><tr><th>Forseelse</th><th>Bøde</th></tr><tr><td>Medbringer den præcis samme champagne (samme cuvée og årgang), som allerede er drukket i blindsmagningen</td><td>1000 kr.</td></tr><tr><td>Medbringer vin, der ikke er champagne</td><td>1000 kr.</td></tr><tr><td>Glemt champagnepose, så champagnen ikke kan anonymiseres</td><td>350 kr.</td></tr><tr><td>Glemt at anonymisere toppen med staniol</td><td>350 kr.</td></tr><tr><td>Manglende præsentation af den medbragte champagne</td><td>100 kr.</td></tr><tr><td>Glemt champagne</td><td>En prestigecuvée til næste møde (se nedenfor)</td></tr></table><h3>Åbning og sabling</h3><table class="fine"><tr><th>Forseelse</th><th>Bøde</th></tr><tr><td>Mere end 20 sekunder om at åbne champagnen</td><td>20 kr.</td></tr><tr><td>Champagnen bruser over</td><td>50 kr.</td></tr><tr><td>Champagnen popper højt</td><td>20 kr.</td></tr><tr><td>Springer sin tur til at sable over</td><td>50 kr. Bøden fordobles ved hvert overspring og stopper ved 400 kr. Derefter 400 kr. pr. overspring.</td></tr></table><h3>Værterne</h3><table class="fine"><tr><th>Forseelse</th><th>Bøde</th></tr><tr><td>Glemt værtspligt, dvs. alt på listen over værternes opgaver, fx sabel, champagnebowle eller mousserende vin</td><td>100 kr. pr. glemt pligt</td></tr><tr><td>Værterne udebliver</td><td>400 kr. pr. person (800 kr. for et værtspar)</td></tr><tr><td>Værterne udebliver på grund af sygt barn</td><td>100 kr. i madgebyr plus 50 kr. i bøde for den eller de forældre, der bliver hjemme</td></tr></table><h3>Det foregående værtspar</h3><table class="fine"><tr><th>Forseelse</th><th>Bøde</th></tr><tr><td>Digitalkameraet er ikke givet videre til de nye værter</td><td>100 kr.</td></tr><tr><td>Bedømmelsesarkene er ikke rengjort og medbragt</td><td>100 kr.</td></tr></table><h3>Roller og udstyr</h3><table class="fine"><tr><th>Forseelse</th><th>Bøde</th></tr><tr><td>Glemte opgaver i sin logerolle mellem to møder</td><td>300 kr.</td></tr><tr><td>Sletter billeder fra digitalkameraet</td><td>1000 kr.</td></tr></table>
 <h3>Glemt champagne</h3>
-<p>Glemmer man sin champagne, skal man til næste møde medbringe én af de fem prestigecuvéer: Dom Pérignon (Moët & Chandon), Krug (alle husets cuvéer), Cristal (Louis Roederer), Abyss (Leclerc Briant) eller Armand de Brignac (alle cuvéer).</p>
+<p>Glemmer man sin champagne, skal man til næste møde medbringe en af disse fem prestigecuvéer:</p><ul><li>Dom Pérignon (Moët & Chandons prestigecuvée)</li><li>Krug (alle husets cuvéer)</li><li>Cristal (Louis Roederers prestigecuvée)</li><li>Abyss (Leclerc Briants prestigecuvée)</li><li>Armand de Brignac (alle cuvéer)</li></ul>
 <p>Når man først er trådt ind til logemødet, er det for sent at hente glemt champagne og andre glemte sager uden bøde.</p>
 </div></section>
-
 
 <div id="toast" role="status"></div>
 
